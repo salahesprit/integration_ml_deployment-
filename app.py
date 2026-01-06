@@ -226,32 +226,116 @@ def predict_clv():
 def predict_churn():
     churn = None
     score = None
+    interpretation = None
+    churn_proba = None
 
     if request.method == "POST":
-        X = pd.DataFrame([{
-            'Total Flights': float(request.form["total_flights"]),
-            'Distance': float(request.form["distance"]),
-            'Points Accumulated': float(request.form["points_accumulated"]),
-            'Points Redeemed': float(request.form["points_redeemed"]),
-            'Dollar Cost Points Redeemed': float(request.form["dollar_cost"]),
-            'Enrollment Year': int(request.form["enrollment_year"]),
-            'Active_Years': int(request.form["active_years"]),
-            'CLV': float(request.form["clv"]),
-            'Month': int(request.form.get("month", 1)),
-            'Education_encoded': int(request.form["education_encoded"]),
-            'Gender_Female': int(request.form["gender_female"]),
-            'Gender_Male': int(request.form["gender_male"]),
-            'Marital Status_Single': int(request.form["marital_single"]),
-            'Enrollment Type_Standard': int(request.form["enrollment_standard"]),
-            'Enrollment Type_2018 Promotion': int(request.form["enrollment_promo"])
-        }])
+        try:
+            X = pd.DataFrame([{
+                'Total Flights': float(request.form["total_flights"]),
+                'Distance': float(request.form["distance"]),
+                'Points Accumulated': float(request.form["points_accumulated"]),
+                'Points Redeemed': float(request.form["points_redeemed"]),
+                'Dollar Cost Points Redeemed': float(request.form["dollar_cost"]),
+                'Enrollment Year': int(request.form["enrollment_year"]),
+                'Active_Years': int(request.form["active_years"]),
+                'CLV': float(request.form["clv"]),
+                'Month': int(request.form.get("month", 1)),
+                'Education_encoded': int(request.form["education_encoded"]),
+                'Gender_Female': int(request.form["gender_female"]),
+                'Gender_Male': int(request.form["gender_male"]),
+                'Marital Status_Single': int(request.form["marital_single"]),
+                'Enrollment Type_Standard': int(request.form["enrollment_standard"]),
+                'Enrollment Type_2018 Promotion': int(request.form["enrollment_promo"])
+            }])
 
-        raw = churn_pipeline.predict_proba(X)[:, 1][0]
-        churn_threshold = churn_model_package.get("threshold", 0.5)
-        score = min(raw * 15, 1.0)
-        churn = int(score >= churn_threshold)
+            # Réorganisation des colonnes
+            expected_order = churn_model_package["selected_features"]
+            X = X[expected_order]
 
-    return render_template("predict_churn.html", churn=churn, score=score)
+            # Probabilité
+            churn_proba = churn_pipeline.predict_proba(X)[:, 1][0]
+
+            # Seuil réaliste
+            churn_threshold = 0.12
+
+            # Décision
+            if churn_proba >= churn_threshold:
+                churn = 1
+            else:
+                churn = 0
+
+            # Score pour compatibilité UI
+            score = min(churn_proba / churn_threshold, 1.0)
+
+            # =========================
+            # 🎯 INTERPRÉTATION
+            # =========================
+            if churn == 1:
+                if churn_proba >= 0.20:
+                    interpretation = f"""
+                    <div style="text-align:center;">
+                        <div style="font-size:4rem;">🚨</div>
+                        <h2 style="color:#dc2626;">YES - Customer Will Churn</h2>
+                        <p>Churn Probability: <strong>{churn_proba*100:.1f}%</strong></p>
+                        <div style="background:#fee2e2;padding:15px;border-left:4px solid #dc2626;">
+                            <strong>Very High Risk</strong><br>
+                            Immediate action required.
+                        </div>
+                    </div>
+                    """
+                else:
+                    interpretation = f"""
+                    <div style="text-align:center;">
+                        <div style="font-size:4rem;">⚠️</div>
+                        <h2 style="color:#ea580c;">YES - Customer Will Churn</h2>
+                        <p>Churn Probability: <strong>{churn_proba*100:.1f}%</strong></p>
+                        <div style="background:#ffedd5;padding:15px;border-left:4px solid #ea580c;">
+                            <strong>High Risk</strong><br>
+                            Consider retention actions.
+                        </div>
+                    </div>
+                    """
+            else:
+                if churn_proba >= 0.08:
+                    interpretation = f"""
+                    <div style="text-align:center;">
+                        <div style="font-size:4rem;">✅</div>
+                        <h2 style="color:#ca8a04;">NO - Customer Will Stay</h2>
+                        <p>Churn Probability: <strong>{churn_proba*100:.1f}%</strong></p>
+                        <div style="background:#fef3c7;padding:15px;border-left:4px solid #ca8a04;">
+                            <strong>Moderate Risk</strong><br>
+                            Monitor engagement.
+                        </div>
+                    </div>
+                    """
+                else:
+                    interpretation = f"""
+                    <div style="text-align:center;">
+                        <div style="font-size:4rem;">😊</div>
+                        <h2 style="color:#16a34a;">NO - Customer Will Stay</h2>
+                        <p>Churn Probability: <strong>{churn_proba*100:.1f}%</strong></p>
+                        <div style="background:#dcfce7;padding:15px;border-left:4px solid #16a34a;">
+                            <strong>Low Risk</strong><br>
+                            Loyal customer.
+                        </div>
+                    </div>
+                    """
+
+            print(f"🔍 Probability: {churn_proba*100:.2f}%")
+            print(f"🔍 Result: {'WILL CHURN' if churn else 'WILL STAY'}")
+
+        except Exception as e:
+            print(f"❌ Churn error: {e}")
+            interpretation = f"Error: {str(e)}"
+
+    return render_template(
+        "predict_churn.html",
+        churn=churn,
+        score=score,
+        interpretation=interpretation,
+        churn_proba=(churn_proba * 100) if churn_proba is not None else None
+    )
 @app.route("/predict/plane-cluster", methods=["GET", "POST"])
 @login_required
 def predict_plane_cluster():

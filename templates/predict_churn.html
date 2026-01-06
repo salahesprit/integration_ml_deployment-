@@ -428,17 +428,59 @@
 
         <!-- RESULT -->
         {% if churn is not none %}
-        <div class="result">
-            <div class="result-header">
-                <div class="result-icon">{{ "🚨" if churn == 1 else "✅" }}</div>
-                <h3>Prediction Result</h3>
+            <div class="result" style="max-width: 600px; margin: 40px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+
+                <!-- INTERPRÉTATION HTML -->
+                {{ interpretation | safe }}
+
+                <!-- JAUGE DE RISQUE -->
+                <div style="margin-top: 30px;">
+                    <div style="text-align: center; font-size: 0.9rem; color: #6b7280; margin-bottom: 8px;">
+                        Churn Risk Meter
+                    </div>
+
+                    <div style="background: linear-gradient(90deg,
+                                #16a34a 0%,
+                                #16a34a 40%,
+                                #ca8a04 40%,
+                                #ca8a04 61.75%,
+                                #ea580c 61.75%,
+                                #ea580c 100%);
+                                height: 40px;
+                                border-radius: 20px;
+                                position: relative;
+                                box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);">
+
+                        <!-- Seuil moyen (12.35%) -->
+                        <div style="position:absolute; left:61.75%; top:-5px; bottom:-5px; width:2px; background:#1f2937;"></div>
+
+                        {% set position_pct = (churn_proba / 20) * 100 %}
+                        {% if position_pct > 100 %}
+                            {% set position_pct = 100 %}
+                        {% endif %}
+
+                        <!-- Curseur -->
+                        <div style="position:absolute; left:{{ position_pct }}%; top:50%; transform:translate(-50%,-50%);">
+                            <div style="width:20px; height:20px; background:white; border:3px solid #1f2937; border-radius:50%;"></div>
+                        </div>
+
+                        <!-- Texte -->
+                        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+                                    font-weight:bold; color:white; text-shadow:0 1px 3px rgba(0,0,0,0.5);">
+                            {{ "%.1f"|format(churn_proba) }}%
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:0.75rem; color:#9ca3af;">
+                        <span>0%</span>
+                        <span>Low</span>
+                        <span>Medium</span>
+                        <span>High</span>
+                    </div>
+                </div>
             </div>
-            <div class="result-value" style="color: {{ '#B91C1C' if churn == 1 else '#15803D' }};">
-                {{ 'High Churn Risk' if churn == 1 else 'Low Churn Risk' }}
-            </div>
-            <div class="result-description">{{ interpretation }}</div>
-        </div>
-        {% endif %}
+            {% endif %}
+
     </div>
 </div>
 
