@@ -408,7 +408,7 @@
                 <div class="card">
                   <div class="card-body text-center">
                     <div class="icon-box">
-                      <i class="ti ti-users-group"></i>
+                      <i class="ti ti-users"></i>
                     </div>
                     <h5 class="card-title">Customer Segmentation</h5>
                     <p class="card-text">Discover customer behavioral patterns</p>
@@ -420,7 +420,21 @@
               </div>
             </div>
           </div>
-
+          <!-- Predict satisfaction -->
+          <div class="col-sm-6 col-xl-3">
+                <div class="card">
+                  <div class="card-body text-center">
+                    <div class="icon-box">
+                      <i class="ti ti-mood-smile"></i>
+                    </div>
+                    <h5 class="card-title">Customer Satisfaction</h5>
+                    <p class="card-text">Predict customer satisfaction levels</p>
+                    <a href="{{ url_for('supervisedSATIFACTION') }}" class="btn btn-modern w-100">
+                      Run Prediction
+                    </a>
+                  </div>
+                </div>
+              </div>
           <!-- Operations & Maintenance Section -->
           <div class="section-spacing" id="operations-maintenance">
             <h3 class="section-title">Operations & Maintenance</h3>
@@ -463,7 +477,7 @@
                 <div class="card">
                   <div class="card-body text-center">
                     <div class="icon-box">
-                      <i class="ti ti-airplane"></i>
+                      <i class="ti ti-plane"></i>
                     </div>
                     <h5 class="card-title">Aircraft Analysis</h5>
                     <p class="card-text">Analyze aircraft performance patterns</p>
@@ -475,7 +489,22 @@
               </div>
             </div>
           </div>
-
+              <!-- satisfaction Analysis -->
+              <div class="col-sm-6 col-xl-3">
+                <div class="card">
+                  <div class="card-body text-center">
+                    <div class="icon-box">
+                      <i class="ti ti-star"></i>
+                    </div>
+                  <h5 class="card-title">Satisfaction Analysis</h5>
+                  <p class="card-text">Predict customer satisfaction levels</p>
+                  <a href="{{ url_for('unsupervisedSATIFACTION') }}" class="btn btn-modern w-100">
+                  Run Prediction
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
           <!-- Footer -->
           <div class="py-6 px-6 text-center">
             <p class="mb-0 fs-4">Design and Developed by <a href="https://adminmart.com/" target="_blank" class="pe-1 text-primary text-decoration-underline">AdminMart.com</a> Distributed by <a href="https://themewagon.com">ThemeWagon</a></p>

@@ -1,0 +1,45 @@
+{
+    "model_name": "kmeans",
+    "n_clusters": 3,
+    "n_samples": 129487,
+    "n_features": 13,
+    "silhouette_score": 0.5720424108443518,
+    "davies_bouldin_score": 0.514641331189527,
+    "calinski_harabasz_score": 299445.7691252042,
+    "noise_percentage": 0.0,
+    "global_score": 0.7555609793992613,
+    "features": [
+        "Flight Distance",
+        "Departure Delay in Minutes",
+        "Arrival Delay in Minutes",
+        "Seat comfort",
+        "Food and drink",
+        "Inflight wifi service",
+        "Inflight entertainment",
+        "On-board service",
+        "Leg room service",
+        "Baggage handling",
+        "Checkin service",
+        "Cleanliness",
+        "Online boarding"
+    ],
+    "saved_date": "2026-01-04 22:23:34",
+    "inertia": 24279781768.41903,
+    "cluster_statistics": {
+        "cluster_0": {
+            "size": 32654,
+            "percentage": 25.21797554966908,
+            "satisfaction_rate": 66.38084155080541
+        },
+        "cluster_1": {
+            "size": 24862,
+            "percentage": 19.20038305003591,
+            "satisfaction_rate": 62.034430053897516
+        },
+        "cluster_2": {
+            "size": 71971,
+            "percentage": 55.58164140029501,
+            "satisfaction_rate": 46.93973961734588
+        }
+    }
+}
